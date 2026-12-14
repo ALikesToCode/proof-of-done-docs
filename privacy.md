@@ -5,7 +5,7 @@ permalink: /privacy/
 description: What Proof of Done for Jira stores and reads, where the data is kept, who can read it, how long it stays and how to remove it.
 heading: Privacy policy
 lead: What the app stores and reads, where the data is, who can read it, how long it stays and how it is removed.
-updated: 24 November 2026
+updated: 15 December 2026
 ---
 
 Proof of Done is an app for Jira Cloud. Abhyudaya Baiju Tharakan makes it and is "I" on this page. The page says what the app stores and reads, where the data is, who can read it, how long it stays and how it is removed.
@@ -26,7 +26,7 @@ On this page
 ## The short version
 
 - The app keeps its data in Atlassian's Forge storage for your Jira site. It has no server of its own.
-- It makes no outbound network calls and no calls to a language model. It answers Rovo when someone asks the Proof Verifier, and it answers the coding agents that people on your site connect.
+- It makes no outbound network calls and no calls to a language model. It answers Rovo when someone asks the Proof Verifier, and it answers the coding agents that people on your site connect. A project admin can also point a CI pipeline at the app's static web trigger with a per-project key; that trigger replies only with fixed status messages and sends no work item data out.
 - It identifies people by their Atlassian account id. It has no field for a name, an email address or an avatar, and it copies none from a user's profile. It stores text as people and agents wrote it.
 - The app gives me no way to read or change what it stores on your site. I can read the app's logs unless your site's admin turns log access off for the app.
 - The app sets no time limit on what it stores. What it stored for a work item goes when someone deletes that work item, and the rest goes when an admin uninstalls the app.
@@ -37,7 +37,10 @@ When people on your site use the app, it stores these things in the Forge SQL da
 
 - **Done contracts.** The id and the key of the work item, the id of its project, and the state of the proof with its counts.
 - **Criteria.** The text of each criterion, as a person typed it or as the app read it from the description of the work item or from a project rule. With it the app stores where the criterion came from, the heading it stood under in the description, and the kind of evidence it asks for. When someone removes or rewords a criterion, the app keeps the old criterion with its evidence and verdicts and hides it from the panel.
-- **Evidence.** Its kind, a summary, a link, and the details someone entered, such as test counts, a build result, a commit or an excerpt of output. The app also stores the results of its own checks, whether the evidence came from the panel or from a coding agent, and the name a coding agent gave for itself. When a coding agent submits evidence that fails the checks, the app stores it and marks it as failed. The panel checks before it sends, so it stores nothing that fails there.
+- **Evidence.** Its kind, a summary, a link, and the details someone entered, such as test counts, a build result, a commit, branch, repository, workflow, run, command or an excerpt of output. The app also stores the results of its own checks, whether the evidence came from the panel, a coding agent or a project's CI pipeline, and the name a coding agent gave for itself. When a coding agent submits evidence that fails the checks, the app stores it and marks it as failed. The panel checks before it sends, so it stores nothing that fails there.
+- **Pipeline keys.** When a project admin creates a pipeline key for a project, the app stores a SHA-256 hash of the key, the project id, the account id of the admin who created it, and the times it was created and last used. The plain key is shown once and is not stored. Rotating or revoking a key stops the old key from working.
+- **Project notes.** A project admin can save a rejection reason as a shared note for the project. Coding agents receive project notes when they read other work items in that project, so avoid putting private issue details in a shared note. Saving a note during review also records it in the work item's history.
+- **Repair briefs and temporary passes.** A repair brief stores guidance for a coding agent on open criteria; removing a brief from the panel leaves its entry in the history. When a project admin grants a temporary pass to close unproven work, the app records who granted it, the reason and when it expires.
 - **Verdicts.** Accepted or rejected, with the reasoning, where the verdict came from, and whether it counted as a review by someone else.
 - **A history.** One entry for each change of a contract, each piece of evidence and each verdict, for each change of a project's settings, and for each transition that the validator refused. The app also adds an entry each time a work item that it can read moves into or out of a done status, whether or not that work item has a contract. That entry holds the account id of the person who moved it, the time, Jira's id of the change and the names of the two statuses. For a close it also says whether the work item had a contract and whether it was proven. When the done gate comments on a work item or moves it back, the app adds an entry for that too. An entry for a refused transition holds the account id of the person who tried, the time, the status and the reason. Entries repeat the text of the criterion they are about, the reasoning of a verdict and the name of a coding agent. So that text stays in the history after someone removes the criterion.
 - **Project settings.** What the done gate does, the two other settings, and the rules a project adds to new contracts. A rule keeps the names of the work item types that an admin picked for it. With the settings the app stores the account id of the person who last changed them.
@@ -48,9 +51,9 @@ When people on your site use the app, it stores these things in the Forge SQL da
 The app also writes into Jira. Jira stores what it writes there.
 
 - A work item property named `proof-of-done` on each work item that has a contract. It holds the proof state, four counts and the time of the last update. Jira's search can read the state and three of the counts.
-- A comment on a work item that was closed without proof, unless the project's done gate is set to "Do nothing". The comment gives the key and the status of the work item and says what is missing as counts. It quotes no criterion.
+- A comment on a work item that was closed without proof, unless the project's done gate is set to "Do nothing", or when a project admin grants a temporary pass. The done gate comment gives the key and the status of the work item and says what is missing as counts; it quotes no criterion. The temporary pass comment includes the reason the admin entered.
 - The status of a work item, when a project has set the done gate to move unproven work back.
-- Five sample work items in a project where a project admin or a Jira admin presses Load sample data. The app moves four of them to another status and comments on one.
+- Sample work items when a project admin or a Jira admin runs the guided one-minute sample (one work item) or chooses Load sample data (five work items). The app moves sample work items between statuses and comments on them as part of the walkthrough.
 
 People, coding agents and the Proof Verifier write the text of criteria, evidence and verdicts, and the app copies criteria from work item descriptions. If that text holds personal information, the app stores it as written. When a criterion in a description mentions a person, the app copies the text that Jira holds for the mention, which can be the person's name.
 
@@ -86,7 +89,7 @@ The app's own data is in Forge storage, and what the app writes into Jira is in 
 
 One thing is kept in your browser. While the panel waits for the Proof Verifier, it keeps one entry in the session storage of the browser tab. The entry holds the key of the work item and a time, and it ends with the tab.
 
-The app writes short lines to the Forge log. The app's own lines hold work item ids and keys, the name of the function or tool that ran, how long a tool call took and the names of database updates. The app writes one line each time a work item that it can read moves into or out of a done status, with the id of the work item and what the app did. It writes one more when it removes what it stored for a deleted work item. When a call fails, the app also logs the name of the error, its status or code when it has one, and at most the first 200 characters of its message, as Jira, Forge, the Teamwork Graph or the database reported it. The app puts no criteria, evidence or verdict text and no account ids into its own lines. A message from the platform could quote a fragment of stored text. An error that the app does not catch goes to the log as Forge writes it.
+The app writes short lines to the Forge log. The app's own lines hold work item ids and keys, the name of the function or tool that ran, how long a tool call took, pipeline receipt outcomes and the names of database updates. Pipeline receipt log lines never include the project key or the request body. The app writes one line each time a work item that it can read moves into or out of a done status, with the id of the work item and what the app did. It writes one more when it removes what it stored for a deleted work item. When a call fails, the app also logs the name of the error, its status or code when it has one, and at most the first 200 characters of its message, as Jira, Forge, the Teamwork Graph or the database reported it. The app puts no criteria, evidence or verdict text and no account ids into its own lines. A message from the platform could quote a fragment of stored text. An error that the app does not catch goes to the log as Forge writes it.
 
 ## Data residency
 
@@ -98,7 +101,8 @@ In scope, kept in that location:
 - Evidence, with its summary, link, details and check results.
 - Verdicts and their reasoning.
 - The history: contract, criterion, evidence and verdict events, changes of the settings, transitions the validator refused, each move of a work item into or out of a done status, and each comment or move back of the done gate.
-- Project settings and the rules for new contracts.
+- Project settings, rules for new contracts, project notes, and hashed pipeline keys with their creation and last-use times.
+- Repair briefs and temporary passes.
 - The Atlassian account ids stored with these entries.
 - The markers for sample work items.
 - The list of database updates that the app has applied.
@@ -123,7 +127,7 @@ The app has an MCP server that Atlassian hosts. MCP is the protocol that coding 
 - Its five most recent comments, each with the display name of its author.
 - Its parent, its subtasks and its linked work items.
 - The pull requests, builds and deployments that the Teamwork Graph links to it.
-- Its done contract with the evidence and the verdicts, and the list of a project's unproven work items.
+- Its done contract with the evidence, verdicts and any current repair brief, the project's shared notes, and the list of a project's unproven work items.
 
 The app does not store these names. It reads them from Jira and passes them on. Its answers to a coding agent hold no account ids. The agent runs outside Atlassian, and where it sends the data is up to the person and the tool they chose. The page on [coding agents]({{ '/agents/' | relative_url }}#what-the-agent-receives) has the full list.
 
@@ -134,7 +138,7 @@ The app sets no time limit on what it stores. Rows stay until someone deletes th
 - **Deleting a work item.** When Jira tells the app that someone deleted a work item, the app deletes the contract, criteria, evidence, verdicts and history it stored for that work item. Atlassian says such a message can take up to three minutes to reach an app. If the message does not arrive or the deletion fails, the rows stay until an admin uninstalls the app.
 - **Removing a criterion.** Removing or rewording a criterion hides it. The app keeps it with its evidence and verdicts, and the history keeps the old wording. The app has no way to delete one criterion, one piece of evidence, one verdict or one history entry.
 - **Removing the sample.** Remove sample data deletes the sample work items the app created and what the app stored for them. Jira deletes any subtasks that someone added under them at the same time. The app removes its own rows only for the sample work items. If such a subtask had a contract, the app's rows for it can stay.
-- **Deleting a project.** The app keeps a project's settings, its rules and the history of settings changes until an admin uninstalls the app, also after someone deletes the project.
+- **Deleting a project.** The app keeps a project's settings, its rules, its project notes, its hashed pipeline key and the history of settings changes until an admin uninstalls the app, also after someone deletes the project.
 - **Closing an account.** The app keeps stored account ids after a person closes their Atlassian account. The ids go when someone deletes the work item or an admin uninstalls the app.
 - **Uninstalling the app.** Uninstalling removes the app's storage for your site. Atlassian's documentation on [Forge storage](https://developer.atlassian.com/platform/forge/storage-reference/) says that Forge hosted storage retains data for 28 days after an uninstall, and that installing the app again does not bring the data back by itself. That period is Atlassian's and not mine to set.
 - **What stays in Jira.** The `proof-of-done` property, the comments the app wrote, the status of a work item that the app moved back, and sample work items that nobody removed stay in Jira after an uninstall. Remove the sample data before you uninstall, because the app's list of the sample work items goes with its storage. The reference says [how to remove the rest]({{ '/reference/' | relative_url }}#uninstall).
